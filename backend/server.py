@@ -10,9 +10,6 @@ from typing import List
 import uuid
 from datetime import datetime
 
-# Import multi-agent system
-from multi_agent_server import agent_router
-
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
@@ -36,17 +33,11 @@ async def get_database() -> AsyncIOMotorDatabase:
     """Get database instance"""
     return db
 
-# Update the multi-agent router to use our database
-from multi_agent_server import agent_router
-
-# Create a function to override the dependency
-def override_agent_db_dependency():
-    """Override database dependency in agent router"""
-    from multi_agent_server import get_database as agent_get_database
-    
-    # Replace the dependency function
-    import multi_agent_server
-    multi_agent_server.get_database = get_database
+# Import and setup multi-agent router
+import multi_agent_server
+# Override the database dependency function
+multi_agent_server.get_database = get_database
+agent_router = multi_agent_server.agent_router
 
 # Define Models
 class StatusCheck(BaseModel):
