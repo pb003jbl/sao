@@ -93,6 +93,9 @@ async def get_status_checks():
 
 # Include routers in the main app
 app.include_router(api_router)
+
+# Override dependency and include agent router
+override_agent_db_dependency()
 app.include_router(agent_router)  # Multi-agent system endpoints
 
 app.add_middleware(
