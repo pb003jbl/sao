@@ -35,8 +35,8 @@ class AgenticMemory:
     
     def __init__(self, db: AsyncIOMotorDatabase):
         self.db = db
-        self.events_collection = db.agentic_memory_events
-        self.triggers_collection = db.memory_triggers
+        self.events_collection = db["agentic_memory_events"]
+        self.triggers_collection = db["memory_triggers"]
         self.event_listeners: List[Callable] = []
         self.triggers: Dict[str, EventTrigger] = {}
         self._setup_default_triggers()
