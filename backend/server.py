@@ -84,8 +84,6 @@ async def get_status_checks():
 
 # Include routers in the main app
 app.include_router(api_router)
-
-# Include agent router
 app.include_router(agent_router)  # Multi-agent system endpoints
 
 app.add_middleware(
