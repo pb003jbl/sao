@@ -8,7 +8,7 @@ from typing import Any, Dict, List, Optional
 from datetime import datetime
 import logging
 
-from .agents.runtime import get_runtime, MultiAgentRuntime
+from agents.runtime import get_runtime, MultiAgentRuntime
 from motor.motor_asyncio import AsyncIOMotorDatabase
 import os
 
