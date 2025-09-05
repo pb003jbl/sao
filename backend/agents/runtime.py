@@ -9,7 +9,8 @@ from datetime import datetime
 from motor.motor_asyncio import AsyncIOMotorDatabase
 
 from autogen_core import AgentRuntime, MessageContext
-from .base_agent import AgentMessage, MemoryEvent
+from .base_agent import AgentMessage
+from .memory_service import MemoryEvent
 from .protocols import ProtocolEngine
 from .memory_service import AgenticMemory
 from .hitl_agent import HITLAgent
