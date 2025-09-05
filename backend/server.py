@@ -1,7 +1,7 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, Depends
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
-from motor.motor_asyncio import AsyncIOMotorClient
+from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorDatabase
 import os
 import logging
 from pathlib import Path
@@ -10,6 +10,8 @@ from typing import List
 import uuid
 from datetime import datetime
 
+# Import multi-agent system
+from multi_agent_server import agent_router
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -17,14 +19,25 @@ load_dotenv(ROOT_DIR / '.env')
 # MongoDB connection
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
-db = client[os.environ['DB_NAME']]
+db = client[os.environ.get('DB_NAME', 'autogen_multiagent')]
 
 # Create the main app without a prefix
-app = FastAPI()
+app = FastAPI(
+    title="Multi-Agent System with Autogen Core",
+    description="Advanced multi-agent workflow system using Autogen Core",
+    version="1.0.0"
+)
 
-# Create a router with the /api prefix
+# Create a router with the /api prefix for legacy endpoints
 api_router = APIRouter(prefix="/api")
 
+# Database dependency for multi-agent system
+async def get_database() -> AsyncIOMotorDatabase:
+    """Get database instance"""
+    return db
+
+# Override the database dependency in the agent router
+agent_router.dependency_overrides[get_database] = get_database
 
 # Define Models
 class StatusCheck(BaseModel):
@@ -35,10 +48,27 @@ class StatusCheck(BaseModel):
 class StatusCheckCreate(BaseModel):
     client_name: str
 
-# Add your routes to the router instead of directly to app
+# Legacy endpoints
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {
+        "message": "Multi-Agent System with Autogen Core",
+        "version": "1.0.0",
+        "agents": {
+            "hitl_agent": "Human-in-the-loop decision making",
+            "orchestrator_agent": "Task breakdown and workflow orchestration", 
+            "task_manager_agent": "Task assignment and worker management",
+            "worker_agents": "Specialized task execution with MCP tools"
+        },
+        "endpoints": {
+            "process_request": "/api/agents/process",
+            "system_status": "/api/agents/status",
+            "workflows": "/api/agents/workflow/{workflow_id}",
+            "workers": "/api/agents/workers",
+            "protocols": "/api/agents/protocols",
+            "memory": "/api/agents/memory/events"
+        }
+    }
 
 @api_router.post("/status", response_model=StatusCheck)
 async def create_status_check(input: StatusCheckCreate):
@@ -52,8 +82,9 @@ async def get_status_checks():
     status_checks = await db.status_checks.find().to_list(1000)
     return [StatusCheck(**status_check) for status_check in status_checks]
 
-# Include the router in the main app
+# Include routers in the main app
 app.include_router(api_router)
+app.include_router(agent_router)  # Multi-agent system endpoints
 
 app.add_middleware(
     CORSMiddleware,
