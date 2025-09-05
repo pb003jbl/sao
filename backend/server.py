@@ -36,8 +36,17 @@ async def get_database() -> AsyncIOMotorDatabase:
     """Get database instance"""
     return db
 
-# Override the database dependency in the agent router
-agent_router.dependency_overrides[get_database] = get_database
+# Update the multi-agent router to use our database
+from multi_agent_server import agent_router
+
+# Create a function to override the dependency
+def override_agent_db_dependency():
+    """Override database dependency in agent router"""
+    from multi_agent_server import get_database as agent_get_database
+    
+    # Replace the dependency function
+    import multi_agent_server
+    multi_agent_server.get_database = get_database
 
 # Define Models
 class StatusCheck(BaseModel):
