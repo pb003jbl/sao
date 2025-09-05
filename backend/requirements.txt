@@ -23,3 +23,8 @@ numpy>=1.26.0
 python-multipart>=0.0.9
 jq>=1.6.0
 typer>=0.9.0
+
+# Autogen Core Dependencies
+autogen-core>=0.4.0
+autogen-ext[openai]>=0.4.0
+asyncio-mqtt>=0.13.0
