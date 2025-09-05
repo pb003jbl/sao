@@ -38,7 +38,8 @@ class ProtocolUpdate(BaseModel):
 
 # Database dependency (will be injected from main server.py)
 async def get_database() -> AsyncIOMotorDatabase:
-    """Get database instance - will be overridden in main server"""
+    """Get database instance - placeholder, will be overridden"""
+    # This will be replaced by the actual database instance
     pass
 
 # Create API router
